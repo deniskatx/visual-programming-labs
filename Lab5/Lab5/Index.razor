@@ -1,0 +1,72 @@
+@page "/"
+@page "/list/{Kind:int}"
+@implements IDisposable
+@inject Catalog Store
+@using System.Reflection
+
+@if (Kind is >0 and <=5)
+{
+    <small>ВАРИАНТ @Kind</small>
+    <section><h1>@Catalog.Names[Kind]</h1>
+    <a class="primary" href="/add/@Kind">+ Добавить</a></section>
+    <section><input type="search" placeholder="Поиск по всем полям" aria-label="Поиск"
+        @bind="query" @bind:event="oninput" />
+    <span>Записей в списке · @rows.Length</span></section>
+    <article><table>
+        <thead><tr>
+        @foreach(var field in fields)
+        {
+            <th><button @onclick="()=>Sort(field)">@Entry.Label(field) @(field==key ? (reverse?"↓":"↑") : "↕")</button></th>
+        }
+        <th>Действия</th></tr></thead>
+        <tbody>
+        @foreach(var row in Results)
+        {
+            <ItemRow @key="row.Id" Item="row" Kind="Kind" OnDelete="Store.Delete" />
+        }
+        @if (!Results.Any()) { <tr><td colspan="5">Записей не найдено</td></tr> }
+        </tbody>
+    </table></article>
+}
+else { <p>Выберите раздел в меню.</p> }
+
+@code {
+    [Parameter] public int Kind { get; set; } = 1;
+    private Entry[] rows = [];
+    private PropertyInfo[] fields = [];
+    private PropertyInfo? key;
+    private bool reverse;
+    private string query = "";
+
+    protected override void OnInitialized() => Store.Changed += Refresh;
+    protected override void OnParametersSet()
+    {
+        if (Kind == 0) Kind = 1;
+        if (Kind is <1 or >5) return;
+        fields = Catalog.New(Kind).Fields.ToArray();
+        rows = Store.List(Kind);
+        query = "";
+        key = null;
+    }
+    private void Refresh() => _ = InvokeAsync(() =>
+    {
+        if (Kind is >0 and <=5) rows = Store.List(Kind);
+        StateHasChanged();
+    });
+    public void Dispose() => Store.Changed -= Refresh;
+    private void Sort(PropertyInfo field)
+    {
+        reverse = key == field && !reverse;
+        key = field;
+    }
+    private IEnumerable<Entry> Results
+    {
+        get
+        {
+            var found = rows.Where(x=>fields.Any(f=>x.Format(f).Contains(query.Trim(),StringComparison.OrdinalIgnoreCase)));
+            if (key == null) return found;
+            return reverse ? found.OrderByDescending(x=>key.GetValue(x)) : found.OrderBy(x=>key.GetValue(x));
+        }
+    }
+}
+

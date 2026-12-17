@@ -1,0 +1,16 @@
+<tr>
+@foreach (var field in Item.Fields)
+{
+    <td>@Item.Format(field)</td>
+}
+<td><div class="actions">
+    <a href="/detail/@Kind/@Item.Id">Подробнее</a>
+    <a href="/edit/@Kind/@Item.Id">Изменить</a>
+    <button class="danger" @onclick="()=>OnDelete.InvokeAsync(Item.Id)">Удалить</button>
+</div></td>
+</tr>
+@code {
+    [Parameter, EditorRequired] public Entry Item { get; set; } = default!;
+    [Parameter] public int Kind { get; set; }
+    [Parameter] public EventCallback<int> OnDelete { get; set; }
+}

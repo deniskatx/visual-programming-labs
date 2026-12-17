@@ -1,0 +1,67 @@
+@page "/add/{Kind:int}"
+@page "/edit/{Kind:int}/{Id:int}"
+@inject Catalog Store
+@inject NavigationManager Nav
+@if (model == null)
+{
+    <p>Запись не найдена или удалена.</p><a href="/list/@Kind">К списку</a>
+}
+else
+{
+    <small>@Catalog.Names[Kind]</small>
+    <h1>@(Id==0 ? "Новая запись" : "Редактирование")</h1>
+    <EditForm Model="model" OnValidSubmit="Save" class="card" novalidate="novalidate">
+        <DataAnnotationsValidator />
+        @switch(model)
+        {
+            case Todo t:
+                <label>Название<InputText @bind-Value="t.Title" /></label>
+                <label>Описание<InputText @bind-Value="t.Description" /></label>
+                <label>Срок выполнения<InputDate @bind-Value="t.Due" /></label>
+                <label><InputCheckbox @bind-Value="t.Done" /> Выполнена</label>
+                break;
+            case Film f:
+                <label>Название<InputText @bind-Value="f.Title" /></label>
+                <label>Режиссёр<InputText @bind-Value="f.Director" /></label>
+                <label>Год выхода<InputNumber @bind-Value="f.Year" /></label>
+                <label>Рейтинг (1–10)<InputNumber @bind-Value="f.Rating" /></label>
+                break;
+            case Product p:
+                <label>Наименование<InputText @bind-Value="p.Name" /></label>
+                <label>Категория<InputText @bind-Value="p.Category" /></label>
+                <label>Цена, ₽<InputNumber @bind-Value="p.Price" /></label>
+                <label>Количество<InputNumber @bind-Value="p.Quantity" /></label>
+                break;
+            case Contact c:
+                <label>ФИО<InputText @bind-Value="c.Name" /></label>
+                <label>Телефон<InputText @bind-Value="c.PhoneNumber" /></label>
+                <label>Email<InputText @bind-Value="c.Email" /></label>
+                <label>Организация<InputText @bind-Value="c.Company" /></label>
+                break;
+            case Student s:
+                <label>ФИО<InputText @bind-Value="s.Name" /></label>
+                <label>Группа<InputText @bind-Value="s.Group" /></label>
+                <label>Курс (1–6)<InputNumber @bind-Value="s.Course" /></label>
+                <label>Средний балл<InputNumber @bind-Value="s.Grade" /></label>
+                break;
+        }
+        <ValidationSummary />
+        <button class="primary" type="submit">Сохранить</button>
+        <a href="/list/@Kind">Отмена</a>
+    </EditForm>
+}
+@code {
+    [Parameter] public int Kind { get; set; }
+    [Parameter] public int Id { get; set; }
+    private Entry? model;
+    protected override void OnParametersSet()
+    {
+        model = Kind is <1 or >5 ? null : Id==0 ? Catalog.New(Kind) : Store.List(Kind).FirstOrDefault(x=>x.Id==Id);
+    }
+    private void Save()
+    {
+        if (Id==0) Store.Add(model!);
+        else if (!Store.Update(model!)) { model=null; return; }
+        Nav.NavigateTo($"/list/{Kind}");
+    }
+}

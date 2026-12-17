@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup>
+  <TargetFramework>net48</TargetFramework>
+  <OutputType>WinExe</OutputType>
+  <UseWPF>true</UseWPF>
+  <LangVersion>latest</LangVersion>
+  <ImplicitUsings>enable</ImplicitUsings>
+  <RootNamespace>WpfApp</RootNamespace>
+  <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+</PropertyGroup><ItemGroup>
+  <PackageReference Include="EntityFramework" Version="6.4.4" />
+</ItemGroup></Project>

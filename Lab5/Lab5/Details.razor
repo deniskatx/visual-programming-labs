@@ -1,0 +1,22 @@
+@page "/detail/{Kind:int}/{Id:int}"
+@inject Catalog Store
+@if (record != null)
+{
+    <small>@Catalog.Names[Kind]</small><h1>Карточка записи</h1>
+    <article class="card">
+    @foreach(var field in record.Fields)
+    {
+        <p><b>@Entry.Label(field)</b><br />@record.Format(field)</p>
+    }
+    <a class="primary" href="/edit/@Kind/@Id">Изменить</a>
+    </article>
+}
+else { <p>Запись не найдена</p> }
+<a href="/list/@Kind">← К списку</a>
+@code {
+    [Parameter] public int Kind { get; set; }
+    [Parameter] public int Id { get; set; }
+    private Entry? record;
+    protected override void OnParametersSet() =>
+        record = Kind is >0 and <=5 ? Store.List(Kind).FirstOrDefault(x=>x.Id==Id) : null;
+}
