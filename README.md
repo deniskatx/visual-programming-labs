@@ -7,8 +7,8 @@
 | 1 | Сотрудники и должности. WPF и MVVM | [Lab1](Lab1/) | [Решение](Lab1/LABA1.1WW2KYPC.sln) |
 | 2 | Чтение и запись данных в JSON | [Lab2](Lab2/) | [Исходные данные](Lab2/Lab2/DataModels/) |
 | 3 | Работа с базой данных через Entity Framework 6 | [Lab3](Lab3/) | [Модель данных](Lab3/Lab3/Data/CompanyEntities.cs) |
-| 4 | Параллельная сортировка массивов. Thread, Task и async/await | [Lab4](Lab4/) | [Отчёт](Lab4/Отчёт%20№4.pdf) · [Замеры](Lab4/Замеры.txt) |
-| 5 | Интерактивное веб-приложение на ASP.NET Core Blazor | [Lab5](Lab5/) | [Отчёт](Lab5/Отчёт%20№5.pdf) |
+| 4 | Параллельная сортировка массивов. Thread, Task и async/await | [Lab4](Lab4/) | [Замеры](Lab4/Замеры.txt) |
+| 5 | Интерактивное веб-приложение на ASP.NET Core Blazor | [Lab5](Lab5/) | [Инструкция](Lab5/Запуск.txt) |
 
 ## Запуск
 
